@@ -10,6 +10,8 @@ public class Item {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String imageUrl;
+
     private String itemName;
 
     private String description;
@@ -72,4 +74,12 @@ public class Item {
     public void setStatus(String status) {
         this.status = status;
     }
+
+    public String getImageUrl() {
+    return imageUrl;
+}
+
+public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+}
 }
