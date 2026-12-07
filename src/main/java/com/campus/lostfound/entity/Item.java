@@ -1,3 +1,4 @@
+
 package com.campus.lostfound.entity;
 
 import jakarta.persistence.*;
@@ -22,11 +23,17 @@ public class Item {
 
     private String status;
 
+    // User who reported this item
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User reportedBy;
+
     // Default constructor
     public Item() {
     }
 
     // Getters and Setters
+
     public Long getId() {
         return id;
     }
@@ -76,10 +83,18 @@ public class Item {
     }
 
     public String getImageUrl() {
-    return imageUrl;
-}
+        return imageUrl;
+    }
 
-public void setImageUrl(String imageUrl) {
-    this.imageUrl = imageUrl;
-}
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public User getReportedBy() {
+        return reportedBy;
+    }
+
+    public void setReportedBy(User reportedBy) {
+        this.reportedBy = reportedBy;
+    }
 }
