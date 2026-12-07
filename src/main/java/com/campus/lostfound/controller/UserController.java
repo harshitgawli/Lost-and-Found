@@ -7,6 +7,7 @@ import com.campus.lostfound.entity.User;
 import com.campus.lostfound.service.JwtService;
 import com.campus.lostfound.service.UserService;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -18,14 +19,16 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(
-        origins = "http://localhost:5173",
-        allowCredentials = "true"
-)
+
 public class UserController {
 
     private final UserService userService;
     private final JwtService jwtService;
+    @Value("${app.cookie.secure:false}")
+private boolean cookieSecure;
+
+@Value("${app.cookie.same-site:Lax}")
+private String cookieSameSite;
 
     public UserController(UserService userService,
                           JwtService jwtService) {
@@ -33,18 +36,18 @@ public class UserController {
         this.jwtService = jwtService;
     }
 
-    private ResponseCookie createAuthCookie(String email) {
+   private ResponseCookie createAuthCookie(String email) {
 
-        String token = jwtService.generateToken(email);
+    String token = jwtService.generateToken(email);
 
-        return ResponseCookie.from("accessToken", token)
-                .httpOnly(true)
-                .secure(false) // Local development only
-                .path("/")
-                .maxAge(Duration.ofHours(24))
-                .sameSite("Lax")
-                .build();
-    }
+    return ResponseCookie.from("accessToken", token)
+            .httpOnly(true)
+            .secure(cookieSecure)
+            .path("/")
+            .maxAge(Duration.ofHours(24))
+            .sameSite(cookieSameSite)
+            .build();
+}
 
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(
@@ -138,10 +141,10 @@ public ResponseEntity<?> logoutUser() {
 
     ResponseCookie cookie = ResponseCookie.from("accessToken", "")
             .httpOnly(true)
-            .secure(false)
+            .secure(cookieSecure)
             .path("/")
             .maxAge(0)
-            .sameSite("Lax")
+            .sameSite(cookieSameSite)
             .build();
 
     return ResponseEntity.ok()
